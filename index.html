@@ -1,0 +1,758 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mi Colección CD</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #17191f;
+    color: #f4f4f4;
+}
+
+header {
+    padding: 35px 20px;
+    text-align: center;
+    background: #242833;
+}
+
+header h1 {
+    margin: 0 0 8px;
+    font-size: 32px;
+}
+
+header p { color: #bbb; }
+
+main {
+    max-width: 1100px;
+    margin: auto;
+    padding: 25px 18px;
+}
+
+#estado {
+    color: #aaa;
+    margin-bottom: 20px;
+}
+
+#albumes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 20px;
+}
+
+.album {
+    background: #282d38;
+    padding: 20px;
+    border-radius: 10px;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: .2s;
+}
+
+.album:hover {
+    border-color: #e2a84b;
+    transform: translateY(-3px);
+}
+
+.album .icono {
+    height: 145px;
+    display: grid;
+    place-items: center;
+    background: #383e4c;
+    border-radius: 7px;
+    font-size: 65px;
+}
+
+.album .icono img {
+    width: 100%;
+    height: 145px;
+    object-fit: cover;
+    display: block;
+    border-radius: 7px;
+}
+
+
+.album h3 { margin-bottom: 5px; }
+.album p { color: #bbb; font-size: 14px; }
+
+#temas {
+    margin-top: 35px;
+    background: #242833;
+    padding: 22px;
+    border-radius: 10px;
+    display: none;
+}
+
+.tema {
+    padding: 13px;
+    border-bottom: 1px solid #414653;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.tema button {
+    background: #e2a84b;
+    border: 0;
+    border-radius: 5px;
+    padding: 7px 12px;
+    cursor: pointer;
+}
+
+#reproductor {
+    margin-top: 25px;
+    padding: 20px;
+    background: #303644;
+    border-radius: 10px;
+}
+
+audio { width: 100%; }
+
+.mensaje {
+    color: #e6bd79;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+footer {
+    text-align: center;
+    padding: 30px;
+    color: #888;
+}
+
+body {
+    padding-bottom: 155px;
+}
+
+#reproductor {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    z-index: 1000;
+    background: #242833;
+    border-top: 2px solid #e2a84b;
+    padding: 12px 20px;
+    margin: 0;
+    border-radius: 0;
+    box-shadow: 0 -5px 20px rgba(0,0,0,.4);
+}
+
+#reproductor-contenido {
+    max-width: 1100px;
+    margin: auto;
+}
+
+.controles {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    margin: 10px 0;
+}
+
+.controles button {
+    background: #3a4150;
+    color: white;
+    border: 0;
+    border-radius: 50%;
+    width: 38px;
+    height: 38px;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.controles button.principal {
+    background: #e2a84b;
+    color: #17191f;
+    width: 44px;
+    height: 44px;
+    font-size: 20px;
+}
+
+.controles button.activo {
+    color: #e2a84b;
+}
+
+#barraTiempo {
+    width: 100%;
+    cursor: pointer;
+}
+
+#volumen {
+    width: 90px;
+}
+
+#datosReproductor {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+#temaActual {
+    margin: 0;
+    font-weight: bold;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+@media(max-width:600px) {
+    #volumen { width: 65px; }
+    #reproductor { padding: 10px; }
+}
+
+#buscador {
+    max-width: 600px;
+    margin: 15px auto 5px;
+    padding: 0 15px;
+}
+
+#buscarAlbum {
+    width: 100%;
+    padding: 12px 16px;
+    border: 1px solid #555d6e;
+    border-radius: 25px;
+    background: #383e4c;
+    color: white;
+    font-size: 16px;
+    outline: none;
+    box-sizing: border-box;
+}
+
+#buscarAlbum:focus {
+    border-color: #e2a84b;
+}
+
+#buscarAlbum::placeholder {
+    color: #b5bac5;
+}
+
+</style>
+</head>
+
+<body>
+
+
+<header>
+    <h1>🎵 Mi Discoteca (CDs)</h1>
+
+    <div id="buscador">
+        <input
+            type="search"
+            id="buscarAlbum"
+            placeholder="Buscar álbum, artista o palabra..."
+            autocomplete="off"
+        >
+    </div>
+</header>
+
+
+<main>
+
+    <p id="estado">Conectando con Google Drive...</p>
+
+    <h2>Mis álbumes</h2>
+    <div id="albumes"></div>
+
+    <section id="temas">
+        <h2 id="tituloAlbum">Canciones</h2>
+        <div id="listaTemas"></div>
+
+        
+<div id="reproductor">
+    <div id="reproductor-contenido">
+
+        <div id="datosReproductor">
+            <div style="min-width:0">
+                <p id="temaActual">Ninguna canción seleccionada</p>
+                <small id="albumActual">Mi colección CD</small>
+            </div>
+
+            <input type="range" id="volumen"
+                   min="0" max="1" step="0.05" value="1">
+        </div>
+
+        <div class="controles">
+            <button id="aleatorio" title="Aleatorio">🔀</button>
+            <button id="anterior" title="Anterior">⏮</button>
+            <button id="playPause" class="principal"
+                    title="Reproducir">▶</button>
+            <button id="siguiente" title="Siguiente">⏭</button>
+            <button id="repetir" title="Repetir">🔁</button>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:10px">
+            <small id="tiempoActual">0:00</small>
+            <input type="range" id="barraTiempo"
+                   min="0" max="100" value="0">
+            <small id="duracion">0:00</small>
+        </div>
+
+        <audio id="audio"></audio>
+
+    </div>
+</div>
+
+        </div>
+    </section>
+
+</main>
+
+<footer>
+    (C)2026 - <a href="https://iosoft2022.github.io" target="_blank">IoSoft Producciones</a>
+</footer>
+
+<script>
+
+// ======================================
+// CONFIGURACIÓN
+// ======================================
+
+const API_KEY = "AIzaSyC4yM7sKgwbzOD27vkkvncPK_NynoGtuBk";
+
+const CARPETA_PRINCIPAL =
+"1HxRhHw4CEP3XOsUH1ToNs4JEBerb4uDY";
+
+const API =
+"https://www.googleapis.com/drive/v3/files";
+
+// ======================================
+// CONSULTA A GOOGLE DRIVE
+// ======================================
+
+async function consultarDrive(consulta) {
+
+    const parametros = new URLSearchParams({
+        q: consulta,
+        fields: "nextPageToken,files(id,name,mimeType,size)",
+        pageSize: "1000",
+        key: API_KEY
+    });
+
+    const respuesta = await fetch(
+        API + "?" + parametros.toString()
+    );
+
+    const datos = await respuesta.json();
+
+    if (!respuesta.ok) {
+        throw new Error(
+            datos.error?.message || "Error consultando Drive"
+        );
+    }
+
+    let archivos = datos.files || [];
+
+    while (datos.nextPageToken) {
+
+        parametros.set("pageToken", datos.nextPageToken);
+
+        const siguiente = await fetch(
+            API + "?" + parametros.toString()
+        );
+
+        const pagina = await siguiente.json();
+
+        if (!siguiente.ok) {
+            throw new Error("Error leyendo otra página de resultados");
+        }
+
+        archivos = archivos.concat(pagina.files || []);
+        datos.nextPageToken = pagina.nextPageToken;
+    }
+
+    return archivos;
+}
+
+// ======================================
+// CARGAR ÁLBUMES
+// ======================================
+
+
+async function cargarAlbumes() {
+
+    try {
+
+        const carpetas = await consultarDrive(
+            `'${CARPETA_PRINCIPAL}' in parents
+             and mimeType = 'application/vnd.google-apps.folder'
+             and trashed = false`
+        );
+
+        const contenedor = document.getElementById("albumes");
+
+        contenedor.innerHTML = "";
+
+        if (carpetas.length === 0) {
+            document.getElementById("estado").textContent =
+                "No se encontraron álbumes.";
+            return;
+        }
+
+        carpetas.sort((a, b) =>
+            a.name.localeCompare(b.name)
+        );
+
+        carpetas.forEach(carpeta => {
+
+            const ficha = document.createElement("div");
+            ficha.className = "album";
+
+            const icono = document.createElement("div");
+            icono.className = "icono";
+            icono.textContent = "💿";
+
+            const titulo = document.createElement("h3");
+            titulo.textContent = carpeta.name;
+
+            const detalle = document.createElement("p");
+            detalle.textContent = "Abrir álbum y ver canciones";
+
+            ficha.append(icono, titulo, detalle);
+
+            ficha.addEventListener("click", () => {
+                cargarTemas(carpeta);
+            });
+
+            contenedor.appendChild(ficha);
+
+            // Buscar la portada dentro de la carpeta del álbum
+            (async () => {
+
+                try {
+
+                    const portadas = await consultarDrive(
+                        `'${carpeta.id}' in parents
+                         and name = 'cover.png'
+                         and trashed = false`
+                    );
+
+                    if (portadas.length > 0) {
+
+                        const imagen = document.createElement("img");
+
+                        imagen.src =
+                            "https://www.googleapis.com/drive/v3/files/" +
+                            portadas[0].id +
+                            "?alt=media&key=" +
+                            encodeURIComponent(API_KEY);
+
+                        imagen.alt = "Portada de " + carpeta.name;
+
+                        imagen.onerror = () => {
+                            icono.textContent = "💿";
+                        };
+
+                        icono.textContent = "";
+                        icono.appendChild(imagen);
+
+                    }
+
+                } catch (error) {
+
+                    console.warn(
+                        "No se pudo cargar la portada de " + carpeta.name,
+                        error
+                    );
+
+                }
+
+            })();
+
+        });
+
+        document.getElementById("estado").textContent =
+            "Álbumes encontrados: " + carpetas.length;
+
+    } catch (error) {
+
+        document.getElementById("estado").textContent =
+            "Error: " + error.message;
+
+    }
+}
+
+
+document.getElementById("buscarAlbum").addEventListener("input", function() {
+
+    const texto = this.value.toLowerCase().trim();
+
+    const fichas = document.querySelectorAll("#albumes .album");
+
+    fichas.forEach(ficha => {
+
+        const nombre = ficha.querySelector("h3").textContent.toLowerCase();
+
+        ficha.style.display =
+            nombre.includes(texto) ? "" : "none";
+
+    });
+
+});
+
+
+// ======================================
+// CARGAR CANCIONES DEL ÁLBUM
+// ======================================
+
+async function cargarTemas(carpeta) {
+
+    const seccion = document.getElementById("temas");
+    const lista = document.getElementById("listaTemas");
+
+    seccion.style.display = "block";
+    lista.textContent = "Buscando canciones...";
+
+    document.getElementById("tituloAlbum").textContent =
+        carpeta.name;
+
+    document.getElementById("audio").pause();
+    document.getElementById("audio").removeAttribute("src");
+
+    try {
+
+        const archivos = await consultarDrive(
+            `'${carpeta.id}' in parents and trashed = false`
+        );
+
+        const mp3 = archivos.filter(archivo =>
+            archivo.name.toLowerCase().endsWith(".mp3")
+        );
+
+        mp3.sort((a, b) =>
+            a.name.localeCompare(b.name, undefined, {
+                numeric: true,
+                sensitivity: "base"
+            })
+        );
+
+        lista.innerHTML = "";
+
+        if (mp3.length === 0) {
+            lista.textContent =
+                "No se encontraron archivos MP3 en esta carpeta.";
+            return;
+        }
+
+        mp3.forEach((archivo, indice) => {
+			listaReproduccion = mp3.map(archivo => ({
+    ...archivo,
+    album: carpeta.name
+}));
+
+indiceActual = -1;
+            const fila = document.createElement("div");
+            fila.className = "tema";
+
+            const nombre = document.createElement("span");
+            nombre.textContent =
+                String(indice + 1).padStart(2, "0") +
+                " - " + archivo.name;
+
+            const boton = document.createElement("button");
+            boton.textContent = "▶";
+
+            boton.addEventListener("click", () => {
+			seleccionarCancion(indice);
+			});
+
+            fila.append(nombre, boton);
+            lista.appendChild(fila);
+
+        });
+
+        lista.insertAdjacentHTML(
+            "afterbegin",
+            `<p>${mp3.length} archivos MP3 encontrados</p>`
+        );
+
+        seccion.scrollIntoView({ behavior: "smooth" });
+
+    } catch (error) {
+
+        lista.textContent = "Error: " + error.message;
+
+    }
+}
+
+// ======================================
+// INICIAR
+// ======================================
+
+cargarAlbumes();
+
+
+let listaReproduccion = [];
+let indiceActual = -1;
+let modoAleatorio = false;
+let modoRepetir = false;
+
+const audio = document.getElementById("audio");
+
+
+function seleccionarCancion(indice) {
+    if (indice < 0 || indice >= listaReproduccion.length) return;
+
+    indiceActual = indice;
+
+    const cancion = listaReproduccion[indiceActual];
+
+    document.getElementById("temaActual").textContent =
+        cancion.name;
+
+    document.getElementById("albumActual").textContent =
+        cancion.album || "Mi colección CD";
+
+    // Construir la dirección del archivo MP3 en Google Drive
+    const urlAudio =
+        "https://www.googleapis.com/drive/v3/files/" +
+        cancion.id +
+        "?alt=media&key=" + encodeURIComponent(API_KEY);
+
+    audio.pause();
+	audio.src = urlAudio;
+
+    document.getElementById("playPause").textContent = "▶";
+    document.getElementById("tiempoActual").textContent = "0:00";
+    document.getElementById("duracion").textContent = "0:00";
+    document.getElementById("barraTiempo").value = 0;
+
+    audio.play().then(() => {
+        document.getElementById("playPause").textContent = "⏸";
+    }).catch(error => {
+        console.error("Error al reproducir:", error);
+        alert("No se pudo reproducir el archivo. Revisaremos el acceso al audio.");
+    });
+}
+
+
+function siguienteCancion() {
+    if (!listaReproduccion.length) return;
+
+    let siguiente;
+
+    if (modoAleatorio && listaReproduccion.length > 1) {
+        do {
+            siguiente = Math.floor(
+                Math.random() * listaReproduccion.length
+            );
+        } while (siguiente === indiceActual);
+    } else {
+        siguiente = indiceActual + 1;
+
+        if (siguiente >= listaReproduccion.length) {
+            if (!modoRepetir) return;
+            siguiente = 0;
+        }
+    }
+
+    seleccionarCancion(siguiente);
+}
+
+function anteriorCancion() {
+    if (!listaReproduccion.length) return;
+
+    if (audio.currentTime > 3) {
+        audio.currentTime = 0;
+        return;
+    }
+
+    let anterior = indiceActual - 1;
+
+    if (anterior < 0) {
+        if (!modoRepetir) return;
+        anterior = listaReproduccion.length - 1;
+    }
+
+    seleccionarCancion(anterior);
+}
+
+function formatoTiempo(segundos) {
+    if (!Number.isFinite(segundos)) return "0:00";
+
+    const minutos = Math.floor(segundos / 60);
+    const segundosRestantes =
+        Math.floor(segundos % 60).toString().padStart(2, "0");
+
+    return minutos + ":" + segundosRestantes;
+}
+
+document.getElementById("anterior").onclick =
+    anteriorCancion;
+
+document.getElementById("siguiente").onclick =
+    siguienteCancion;
+
+
+document.getElementById("playPause").onclick = () => {
+
+    if (indiceActual < 0) {
+        alert("Primero seleccioná una canción.");
+        return;
+    }
+
+    if (audio.paused) {
+        audio.play().then(() => {
+            document.getElementById("playPause").textContent = "⏸";
+        }).catch(error => {
+            console.error(error);
+            alert("No se pudo iniciar la reproducción.");
+        });
+    } else {
+        audio.pause();
+        document.getElementById("playPause").textContent = "▶";
+    }
+};
+
+
+document.getElementById("aleatorio").onclick = function() {
+    modoAleatorio = !modoAleatorio;
+    this.classList.toggle("activo", modoAleatorio);
+};
+
+document.getElementById("repetir").onclick = function() {
+    modoRepetir = !modoRepetir;
+    this.classList.toggle("activo", modoRepetir);
+};
+
+document.getElementById("volumen").oninput = function() {
+    audio.volume = Number(this.value);
+};
+
+audio.ontimeupdate = () => {
+    if (!audio.duration) return;
+
+    document.getElementById("barraTiempo").value =
+        audio.currentTime / audio.duration * 100;
+
+    document.getElementById("tiempoActual").textContent =
+        formatoTiempo(audio.currentTime);
+};
+
+audio.onloadedmetadata = () => {
+    document.getElementById("duracion").textContent =
+        formatoTiempo(audio.duration);
+};
+
+audio.onended = siguienteCancion;
+
+document.getElementById("barraTiempo").oninput = function() {
+    if (audio.duration) {
+        audio.currentTime =
+            Number(this.value) / 100 * audio.duration;
+    }
+};
+
+
+</script>
+
+</body>
+</html>
